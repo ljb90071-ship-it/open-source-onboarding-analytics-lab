@@ -1,0 +1,13 @@
+image: python:3.12-alpine
+
+stages:
+  - validate
+
+validate:
+  stage: validate
+  script:
+    - python -m pip install -r requirements.txt || true
+    - python -m compileall .
+  rules:
+    - if: $CI_COMMIT_BRANCH
+

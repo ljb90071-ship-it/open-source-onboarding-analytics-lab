@@ -1,0 +1,37 @@
+name: Mirror to GitLab and Gitee
+
+on:
+  push:
+    branches: ["main"]
+  release:
+    types: [published]
+
+jobs:
+  mirror:
+    name: mirror-repos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mirror to GitLab / Gitee (best effort)
+        env:
+          GL_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          GL_NAMESPACE: ${{ vars.GITLAB_NAMESPACE }}
+          GL_OWNER: ${{ vars.GITLAB_NAMESPACE }}
+          GL_REPO: open-source-onboarding-analytics-lab
+          GITLINK_TOKEN: ${{ secrets.GITLINK_TOKEN }}
+          GITLINK_USER: ijiabin1234
+        run: |
+          set -euo pipefail
+
+          if [ -n "${GL_TOKEN:-}" ] && [ -n "${GL_NAMESPACE:-}" ]; then
+            git remote add gitlab "https://oauth2:${GL_TOKEN}@gitlab.com/${GL_NAMESPACE}/${GL_REPO}.git" || true
+            git push --force gitlab "main" || true
+            git push --tags gitlab || true
+          fi
+
+          if [ -n "${GITLINK_TOKEN:-}" ] && [ -n "${GITLINK_USER:-}" ]; then
+            git remote add gitee "https://oauth2:${GITLINK_TOKEN}@gitee.com/${GITLINK_USER}/${GL_REPO}.git" || true
+            git push --force gitee "main" || true
+            git push --tags gitee || true
+          fi
